@@ -76,6 +76,35 @@ class TestProcessScreenshotResponse:
 
 class TestNativeScreenshotTool:
     @pytest.mark.asyncio
+    async def test_qt_ui_screenshot_unwraps_probe_envelope(self):
+        b64, raw = _make_dummy_png(100, 200)
+        mock_probe = AsyncMock()
+        mock_probe.is_connected = True
+        mock_probe.call = AsyncMock(
+            return_value={
+                "meta": {"objectId": "MainWindow", "timestamp": 1},
+                "result": {"image": b64},
+            }
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_file = str(Path(tmpdir) / "win.png")
+            with patch("qtpilot.server.require_probe", return_value=mock_probe):
+                mcp = create_server(mode="native")
+                async with Client(mcp) as client:
+                    res = await client.call_tool("qt_ui_screenshot", {"objectId": "MainWindow"})
+                    content = res.content[0]
+                    assert isinstance(content, types.ImageContent)
+                    assert content.data == b64
+
+                    res = await client.call_tool(
+                        "qt_ui_screenshot",
+                        {"objectId": "MainWindow", "save_to": out_file},
+                    )
+                    assert Path(out_file).read_bytes() == raw
+                    assert '"width":100' in res.content[0].text.replace(" ", "")
+
+    @pytest.mark.asyncio
     async def test_qt_ui_screenshot_returns_image_content_by_default(self):
         b64, _ = _make_dummy_png(100, 200)
         mock_probe = AsyncMock()

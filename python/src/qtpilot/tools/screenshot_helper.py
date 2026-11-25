@@ -32,7 +32,9 @@ def process_screenshot_response(
                   so multimodal models receive image tokens rather than raw text tokens.
                   When False, returns the raw dict with dimensions.
     """
-    b64: str = resp.get("image", "")
+    # Native-mode probe responses wrap the payload as {"meta": ..., "result": {"image": ...}}.
+    payload = resp.get("result") if isinstance(resp.get("result"), dict) else resp
+    b64: str = payload.get("image", "")
     raw_bytes: bytes = base64.b64decode(b64) if b64 else b""
 
     width: int = resp.get("width", 0)
