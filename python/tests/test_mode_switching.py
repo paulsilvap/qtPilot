@@ -134,7 +134,7 @@ class TestSetMode:
 class TestCreateServerModes:
     @pytest.mark.parametrize(
         ("mode", "expected_count"),
-        [("native", 46), ("cu", 25), ("chrome", 20), ("all", 67)],
+        [("native", 47), ("cu", 26), ("chrome", 21), ("all", 68)],
     )
     @pytest.mark.asyncio
     async def test_public_tool_counts(self, mode, expected_count):

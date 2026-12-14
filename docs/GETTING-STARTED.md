@@ -445,7 +445,7 @@ qtPilot supports three focused API modes plus an aggregate `all` mode. Twelve
 
 ### Native Mode (`--mode native`)
 
-Exposes 34 `qt_*` tools plus the 12 shared tools (46 total). Use this for:
+Exposes 34 `qt_*` tools plus the 13 shared tools (47 total). Use this for:
 
 - Test automation
 - Deep inspection of widget properties
@@ -458,7 +458,7 @@ qtpilot serve --mode native --target /path/to/app
 
 ### Computer Use Mode (`--mode cu`)
 
-Exposes 13 `cu_*` tools plus the 12 shared tools (25 total). Use this for:
+Exposes 13 `cu_*` tools plus the 13 shared tools (26 total). Use this for:
 
 - Visual tasks
 - Custom widgets without accessibility info
@@ -470,7 +470,7 @@ qtpilot serve --mode cu --target /path/to/app
 
 ### Chrome Mode (`--mode chrome`)
 
-Exposes 8 `chr_*` tools plus the 12 shared tools (20 total). Use this for:
+Exposes 8 `chr_*` tools plus the 13 shared tools (21 total). Use this for:
 
 - Form filling
 - Semantic element selection
@@ -482,7 +482,7 @@ qtpilot serve --mode chrome --target /path/to/app
 
 ### All Modes (`--mode all`)
 
-Exposes all 67 tools. Useful for exploration and mixed workflows.
+Exposes all 68 tools. Useful for exploration and mixed workflows.
 
 ```bash
 qtpilot serve --mode all --target /path/to/app

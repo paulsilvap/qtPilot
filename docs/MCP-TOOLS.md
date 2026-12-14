@@ -6,15 +6,15 @@ need exact argument schemas rather than copying schemas from older design docs.
 
 ## Modes and Counts
 
-Every mode includes 12 shared `qtpilot_*` tools for connection management,
-mode switching, message logging, event recording, and scenario replay.
+Every mode includes 13 shared `qtpilot_*` tools for connection management,
+mode switching, message logging, event recording, scenario replay, and batch steps.
 
 | Mode | Mode-specific tools | Shared tools | Total | Primary use |
 |------|---------------------|--------------|-------|-------------|
-| `native` | 34 `qt_*` | 12 | 46 | Qt object, property, method, signal, model, and UI access |
-| `cu` | 13 `cu_*` | 12 | 25 | Screenshot and coordinate-based interaction |
-| `chrome` | 8 `chr_*` | 12 | 20 | Accessibility-tree and element-reference interaction |
-| `all` | 55 across all families | 12 | 67 | Exploration and mixed workflows |
+| `native` | 34 `qt_*` | 13 | 47 | Qt object, property, method, signal, model, and UI access |
+| `cu` | 13 `cu_*` | 13 | 26 | Screenshot and coordinate-based interaction |
+| `chrome` | 8 `chr_*` | 13 | 21 | Accessibility-tree and element-reference interaction |
+| `all` | 55 across all families | 13 | 68 | Exploration and mixed workflows |
 
 The shared tools are:
 
@@ -25,6 +25,7 @@ The shared tools are:
   `qtpilot_recording_status`
 - Replay: `qtpilot_replay_inspect`, `qtpilot_replay_run` (see
   [REPLAY.md](REPLAY.md))
+- Batch: `qtpilot_run_steps` (see [Batch steps](#batch-steps))
 
 The server also exposes two resources:
 
@@ -42,6 +43,30 @@ their tool catalog after a mode change (or wait for the `tools/list_changed`
 notification) before looking up a newly enabled tool. A tool missing while
 another mode is active is expected: switch to `all` when exploring the complete
 surface, then call `tools/list` again.
+
+### Batch steps
+
+`qtpilot_run_steps` drives a known flow in one call. Each step finds an object, calls a
+tool, waits for a condition, or reads a property:
+
+```json
+{"steps": [
+  {"find": {"className": "QLineEdit", "root": "openDialog"}, "as": "path"},
+  {"do": "qt_ui_sendKeys", "objectId": "$path", "text": "C:/data/sample.dat"},
+  {"find": {"className": "QPushButton", "properties": {"text": "Open"}}, "as": "open"},
+  {"do": "qt_ui_click", "objectId": "$open"},
+  {"wait": {"gone": "openDialog"}, "timeout": 30},
+  {"read": {"objectId": "MainWindow", "property": "windowTitle"}, "as": "title"}
+]}
+```
+
+- `find` must match exactly one object. It retries for 5 seconds by default and then
+  lists the matches. `$path` stands for the object itself, so it stays valid when the
+  object's ID changes with its text.
+- Every step is checked before the first one runs. The run stops at the first failure
+  and returns the failed step, any open dialogs, and everything read so far.
+- Use it to drive an application. To certify behaviour, use a
+  [replay contract](REPLAY.md).
 
 ### Exercising every mode locally
 

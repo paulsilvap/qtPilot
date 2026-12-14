@@ -36,7 +36,7 @@ optional WebMCP browser tools; see [docs/WASM.md](docs/WASM.md).
    │  qtPilot MCP Server (Python)                                      │
    │  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐    │
    │  │ Probe Client    │  │ MCP Tools       │  │ stdio Transport │    │
-   │  │ (WebSocket)     │  │ (67, 3 modes)   │  │                 │    │
+   │  │ (WebSocket)     │  │ (68, 3 modes)   │  │                 │    │
    │  └─────────────────┘  └─────────────────┘  └─────────────────┘    │
    └───────────────────────────────────┬───────────────────────────────┘
                                        │ MCP
@@ -130,7 +130,7 @@ Build the static probe with your Qt for WebAssembly kit's `qt-cmake` and link it
   - **Native** - Full Qt object tree introspection
   - **Computer Use** - Screenshot and coordinate-based interaction
   - **Chrome** - Browser-style accessibility tree with element references
-- **67 MCP tools** across all modes: 34 native (46 with shared tools), 13 computer-use, 8 accessibility, and 12 shared session/replay tools
+- **68 MCP tools** across all modes: 34 native (47 with shared tools), 13 computer-use, 8 accessibility, and 13 shared session/replay/batch tools
 - **Two live resources and two workflow prompts** for connection status, compact UI hierarchy, exploration, and replay authoring
 - **Works with Qt 5.15.1+ and Qt 6.5+** applications (Qt 5.15 on Windows and Linux; macOS needs Qt 6.5+)
 - **Zero modification** to target applications on desktop (the probe is injected); on mobile and WebAssembly it is linked into your own development build

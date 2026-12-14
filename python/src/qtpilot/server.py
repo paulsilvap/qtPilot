@@ -498,6 +498,9 @@ def create_server(
     from qtpilot.tools.replay_tools import register_replay_tools
     register_replay_tools(mcp)
 
+    from qtpilot.tools.step_tools import register_step_tools
+    register_step_tools(mcp)
+
     # Register legacy compatibility tools (ghost tools)
     from qtpilot.tools.legacy import LEGACY_GHOST_TOOLS, register_legacy_tools
     register_legacy_tools(mcp)

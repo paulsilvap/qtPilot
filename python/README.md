@@ -66,7 +66,7 @@ For Qt for WebAssembly apps running in a browser tab, use `qtpilot.page_connecti
 ## Features
 
 - **Three API modes**: Native (full Qt access), Computer Use (screenshots + clicks), Chrome (accessibility tree)
-- **67 MCP tools** when using `--mode all` (55 mode-specific tools — 34 native, 13 computer-use, 8 chrome — plus 12 shared session/replay tools)
+- **68 MCP tools** when using `--mode all` (55 mode-specific tools — 34 native, 13 computer-use, 8 chrome — plus 13 shared session/replay/batch tools)
 - **Works with Qt 5.15 and Qt 6.x** applications
 - **Zero modification on desktop** (probe is injected); statically linked into development builds on Android/iOS and WebAssembly
 - **Cross-platform**: Windows, Linux, macOS, Android, iOS, and WebAssembly (`PageProbeConnection`)

@@ -229,7 +229,7 @@ If using a specific mode, ensure tools match expectations:
 - `--mode cu` provides 13 computer-use tools such as `cu_screenshot`
 - `--mode all` provides every mode-specific tool
 
-All modes also provide 12 `qtpilot_*` session, logging, recording, and replay tools.
+All modes also provide 13 `qtpilot_*` session, logging, recording, replay, and batch tools.
 Call `qtpilot_status` to confirm the active mode, and use
 `qtpilot_set_mode` to change it at runtime.
 
