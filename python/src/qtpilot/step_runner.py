@@ -95,7 +95,6 @@ class _Run:
     """What a run has established so far."""
 
     handles: dict[str, str] = field(default_factory=dict)
-    found: dict[str, str] = field(default_factory=dict)
     results: list[dict[str, object]] = field(default_factory=list)
 
 
@@ -263,7 +262,6 @@ async def _find(probe: ProbeConnection, step: Find, run: _Run, deadline: float) 
             matches, missing_root = [], f" ({exc})"
         if len(matches) == 1:
             run.handles[step.name] = f"#{matches[0]['numericId']}"
-            run.found[step.name] = matches[0]["objectId"]
             return
         if time.monotonic() >= deadline:
             break
@@ -390,4 +388,4 @@ async def run_steps(
         if dialogs := await _open_dialogs(probe):
             failure["open_dialogs"] = dialogs
         report["failed_step"] = failure
-    return {**report, "found": run.found, "results": run.results}
+    return {**report, "found": run.handles, "results": run.results}

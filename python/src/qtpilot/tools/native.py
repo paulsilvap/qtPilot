@@ -16,6 +16,21 @@ logger = logging.getLogger(__name__)
 MAX_SIGNAL_WAIT_S = 300.0
 
 
+def _with_short_ids(reply: dict) -> dict:
+    """Give each found object its "#N" id in place of the full path, which can run to 200 characters."""
+    result = reply.get("result", reply)
+    if not isinstance(result, dict) or not isinstance(result.get("objects"), list):
+        return reply
+    objects = [
+        {**{k: v for k, v in o.items() if k != "numericId"}, "objectId": f"#{o['numericId']}"}
+        if "numericId" in o
+        else o
+        for o in result["objects"]
+    ]
+    short = {**result, "objects": objects}
+    return {**reply, "result": short} if "result" in reply else short
+
+
 BASE_QOBJECT_WIDGET_PROPERTIES: frozenset[str] = frozenset({
     "objectName",
     "modal",
@@ -215,13 +230,15 @@ def register_native_tools(mcp: FastMCP) -> None:
         root: str | None = None,
         limit: int | None = None,
         objectNamePattern: str | None = None,
+        fullIds: bool = False,
         ctx: Context = None,
     ) -> dict:
         """Discover objects by name, class, and/or property filters.
 
         At least one of `objectName`, `objectNamePattern`, `className`, or `properties` should
         be provided.
-        Returns a uniform envelope with `objects`, `count`, `truncated`.
+        Returns a uniform envelope with `objects`, `count`, `truncated`. Each `objectId`
+        is a short "#N", valid in every tool while the object exists.
 
         To discover which property names are available for filtering, call
         qt_objects_inspect(objectId=X, parts=["properties"]) on a sample instance.
@@ -235,6 +252,7 @@ def register_native_tools(mcp: FastMCP) -> None:
             properties: Property-value filters; every listed property must equal the given value
             root: Restrict search to this subtree
             limit: Maximum matches returned (default 50)
+            fullIds: Return the full path as `objectId`, to see where each object sits
 
         Example: qt_objects_search(className="QPushButton", properties={"enabled": True})
         """
@@ -253,7 +271,8 @@ def register_native_tools(mcp: FastMCP) -> None:
             params["root"] = root
         if limit is not None:
             params["limit"] = limit
-        return await require_probe().call("qt.objects.search", params)
+        reply = await require_probe().call("qt.objects.search", params)
+        return reply if fullIds else _with_short_ids(reply)
 
     # -- Properties ---------------------------------------------------------
 

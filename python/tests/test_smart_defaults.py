@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -32,6 +33,33 @@ class TestSmartDefaults:
                 "qt.objects.search",
                 {"objectName": "myBtn", "className": "QPushButton"},
             )
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("arguments", "expected"),
+        [
+            ({}, [{"className": "QPushButton", "objectId": "#7"}, {"objectId": "Window/plain"}]),
+            (
+                {"fullIds": True},
+                [
+                    {"className": "QPushButton", "objectId": "Window/open", "numericId": 7},
+                    {"objectId": "Window/plain"},
+                ],
+            ),
+        ],
+    )
+    async def test_objects_search_returns_short_ids_unless_asked(self, mock_probe, arguments, expected):
+        objects = [
+            {"className": "QPushButton", "objectId": "Window/open", "numericId": 7},
+            {"objectId": "Window/plain"},
+        ]
+        mock_probe.call.return_value = {"meta": {"t": 1}, "result": {"objects": objects, "count": 2}}
+        with patch("qtpilot.server.require_probe", return_value=mock_probe):
+            async with Client(create_server(mode="native")) as client:
+                res = await client.call_tool("qt_objects_search", {"className": "QPushButton", **arguments})
+        reply = json.loads(res.content[0].text)
+        assert reply == {"meta": {"t": 1}, "result": {"objects": expected, "count": 2}}
+        mock_probe.call.assert_awaited_once_with("qt.objects.search", {"className": "QPushButton"})
 
     @pytest.mark.asyncio
     async def test_objects_inspect_accepts_comma_separated_parts_and_alias(self, mock_probe):

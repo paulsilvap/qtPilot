@@ -102,7 +102,7 @@ class TestFlow:
             ("qt.ui.sendKeys", {"objectId": "#2", "text": "C:/data/a.dat"}),
             ("qt.ui.click", {"objectId": "#3"}),
         ]
-        assert report["found"] == {"path": "Window/QLineEdit", "open": "Window/QPushButton"}
+        assert report["found"] == {"path": "#2", "open": "#3"}
         assert report["results"] == [{"step": 6, "name": "path text", "value": "loaded"}]
 
     @pytest.mark.asyncio
